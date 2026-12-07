@@ -1,0 +1,14 @@
+{
+  "item.entitysnapper.entity_snapper": "实体捕捉器",
+  "item.entitysnapper.creative_entity_snapper": "创造实体捕捉器",
+  "item.entitysnapper.contains": "内含：%s",
+  "item.entitysnapper.empty": "空",
+  "item.entitysnapper.creative": "仅创造模式可用",
+  "item.entitysnapper.unknown": "未知实体",
+  "item.entitysnapper.release_failed": "释放失败",
+  "item.entitysnapper.deny.player": "不允许捕捉玩家",
+  "item.entitysnapper.deny.technical": "不允许捕捉技术性实体",
+  "item.entitysnapper.deny.parent": "实体捕捉器已被禁用捕捉功能",
+  "item.entitysnapper.deny.not_whitelisted": "该实体不在白名单中",
+  "item.entitysnapper.deny.blacklisted": "该实体在黑名单中"
+}

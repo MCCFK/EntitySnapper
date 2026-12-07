@@ -1,0 +1,9 @@
+build/
+build_tmp_src/
+.gradle/
+*.log
+run/
+.idea/
+*.iml
+.trae/
+local-maven/

@@ -1,0 +1,43 @@
+package mccfk.entitysnapper.java;
+
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLEnvironment;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import mccfk.entitysnapper.java.capture.CaptureEvents;
+import mccfk.entitysnapper.java.client.ClientSetup;
+import mccfk.entitysnapper.java.config.ConfigValidator;
+import mccfk.entitysnapper.java.config.SnapperConfig;
+import mccfk.entitysnapper.java.registry.ModDataComponents;
+import mccfk.entitysnapper.java.registry.ModItems;
+import mccfk.entitysnapper.java.staging.StagingArea;
+
+@Mod(EntitySnapper.MODID)
+public final class EntitySnapper {
+
+    public static final String MODID = "entitysnapper";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
+
+    public EntitySnapper(IEventBus modBus, ModContainer container) {
+        ModItems.register(modBus);
+        ModDataComponents.register(modBus);
+        StagingArea.register(modBus);
+        CaptureEvents.register(modBus);
+        ConfigValidator.register(modBus);
+        container.registerConfig(ModConfig.Type.SERVER, SnapperConfig.SPEC, "entitysnapper-server.toml");
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            modBus.addListener(ClientSetup::init);
+            modBus.addListener(ClientSetup::onModifyBakingResult);
+            modBus.addListener(ClientSetup::onRegisterClientExtensions);
+        }
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    }
+}
