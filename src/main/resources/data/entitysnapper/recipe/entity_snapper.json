@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "111",
+    "232",
+    "111"
+  ],
+  "key": {
+    "1": {
+      "item": "minecraft:iron_block"
+    },
+    "2": {
+      "item": "minecraft:iron_bars"
+    },
+    "3": {
+      "item": "minecraft:nether_star"
+    }
+  },
+  "result": {
+    "id": "entitysnapper:entity_snapper",
+    "count": 1
+  }
+}

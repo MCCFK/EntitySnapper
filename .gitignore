@@ -1,0 +1,12 @@
+build/
+build_tmp_src/
+.gradle/
+*.log
+run/
+.idea/
+*.iml
+.trae/
+AGENTS.md
+local-maven/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
