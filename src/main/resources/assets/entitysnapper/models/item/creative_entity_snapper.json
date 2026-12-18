@@ -1,0 +1,11 @@
+{
+  "parent": "entitysnapper:item/creative_entity_snapper_empty",
+  "overrides": [
+    {
+      "predicate": {
+        "entitysnapper:has_entity": 1
+      },
+      "model": "entitysnapper:item/creative_entity_snapper_has_entity"
+    }
+  ]
+}

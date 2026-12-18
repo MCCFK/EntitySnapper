@@ -1,0 +1,14 @@
+{
+  "item.entitysnapper.entity_snapper": "Entity Snapper",
+  "item.entitysnapper.creative_entity_snapper": "Creative Entity Snapper",
+  "item.entitysnapper.contains": "Contains: %s",
+  "item.entitysnapper.empty": "Empty",
+  "item.entitysnapper.creative": "Creative Mode Only",
+  "item.entitysnapper.unknown": "Unknown Entity",
+  "item.entitysnapper.release_failed": "Failed to release",
+  "item.entitysnapper.deny.player": "Cannot capture players",
+  "item.entitysnapper.deny.technical": "Cannot capture technical entities",
+  "item.entitysnapper.deny.parent": "Entity Snapper capturing is disabled",
+  "item.entitysnapper.deny.not_whitelisted": "This entity is not whitelisted",
+  "item.entitysnapper.deny.blacklisted": "This entity is blacklisted"
+}
