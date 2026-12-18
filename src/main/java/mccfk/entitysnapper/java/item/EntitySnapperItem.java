@@ -66,6 +66,17 @@ public class EntitySnapperItem extends Item {
         if (level.isClientSide) {
             return InteractionResultHolder.success(stack);
         }
+        if (!releaseHeld(level, player, stack)) {
+            return InteractionResultHolder.fail(stack);
+        }
+        return InteractionResultHolder.success(player.getItemInHand(hand));
+    }
+
+    public static boolean releaseHeld(Level level, Player player, ItemStack stack) {
+        CapturedEntity captured = getCaptured(stack);
+        if (captured == null) {
+            return false;
+        }
         EntityType<?> type = captured.resolveType();
         Vec3 eye = player.getEyePosition();
         Vec3 dir = player.getLookAngle();
@@ -74,10 +85,10 @@ public class EntitySnapperItem extends Item {
         if (released == null) {
             player.displayClientMessage(Component.translatable("item.entitysnapper.release_failed")
                     .withStyle(ChatFormatting.RED), true);
-            return InteractionResultHolder.fail(stack);
+            return false;
         }
         clearCaptured(stack);
-        return InteractionResultHolder.success(player.getItemInHand(hand));
+        return true;
     }
 
     @Override

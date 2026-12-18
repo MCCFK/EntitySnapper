@@ -1,0 +1,9 @@
+{
+  "sources": [
+    {
+      "type": "directory",
+      "source": "technical_entity_texture",
+      "prefix": "technical_entity_texture/"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "entitysnapper:item/bio_container"
+  }
+}

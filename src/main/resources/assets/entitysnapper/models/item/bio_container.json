@@ -1,0 +1,11 @@
+{
+  "parent": "entitysnapper:item/bio_container_empty",
+  "overrides": [
+    {
+      "predicate": {
+        "entitysnapper:has_entity": 1
+      },
+      "model": "entitysnapper:item/bio_container_entity"
+    }
+  ]
+}

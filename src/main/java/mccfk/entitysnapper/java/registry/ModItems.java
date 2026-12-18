@@ -9,6 +9,8 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import mccfk.entitysnapper.java.EntitySnapper;
+import mccfk.entitysnapper.java.item.BioContainerItem;
+import mccfk.entitysnapper.java.item.CreativeSnapperRodItem;
 import mccfk.entitysnapper.java.item.EntitySnapperItem;
 
 public final class ModItems {
@@ -20,6 +22,12 @@ public final class ModItems {
 
     public static final DeferredItem<EntitySnapperItem> CREATIVE_ENTITY_SNAPPER =
             ITEMS.register("creative_entity_snapper", () -> new EntitySnapperItem(new Item.Properties().stacksTo(1), true));
+
+    public static final DeferredItem<CreativeSnapperRodItem> CREATIVE_SNAPPER_ROD =
+            ITEMS.register("creative_snapper_rod", () -> new CreativeSnapperRodItem(new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<BioContainerItem> BIO_CONTAINER =
+            ITEMS.register("bio_container", () -> new BioContainerItem(new Item.Properties().stacksTo(64)));
 
     private ModItems() {
     }
@@ -33,6 +41,7 @@ public final class ModItems {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(ENTITY_SNAPPER.get());
             event.accept(CREATIVE_ENTITY_SNAPPER.get());
+            event.accept(CREATIVE_SNAPPER_ROD.get());
         }
     }
 

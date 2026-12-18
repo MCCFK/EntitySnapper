@@ -38,7 +38,7 @@ public class SnapperItemRenderer extends BlockEntityWithoutLevelRenderer {
 
         BakedModel resolvedModel = itemRenderer.getModel(stack, mc.level, null, 0);
         BakedModel original = CustomBakedModelWrapper.unwrap(resolvedModel);
-        renderQuads(itemRenderer, original, stack, poseStack, buffer, packedLight);
+        ClientSetup.renderQuads(itemRenderer, original, stack, poseStack, buffer, packedLight);
 
         CapturedEntity captured = stack.get(ModDataComponents.CAPTURED_ENTITY.get());
         if (captured == null || captured.player()) return;
@@ -77,15 +77,5 @@ public class SnapperItemRenderer extends BlockEntityWithoutLevelRenderer {
             cachedEntityType = typeKey;
         }
         return entity;
-    }
-
-    private static void renderQuads(ItemRenderer itemRenderer, BakedModel model, ItemStack stack, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        boolean fabulous = true;
-        for (BakedModel passModel : model.getRenderPasses(stack, fabulous)) {
-            for (var renderType : passModel.getRenderTypes(stack, fabulous)) {
-                var vertexConsumer = ItemRenderer.getFoilBufferDirect(buffer, renderType, true, stack.hasFoil());
-                itemRenderer.renderModelLists(passModel, stack, packedLight, 0, poseStack, vertexConsumer);
-            }
-        }
     }
 }

@@ -9,6 +9,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import mccfk.entitysnapper.java.EntitySnapper;
 import mccfk.entitysnapper.java.capture.CapturedEntity;
+import mccfk.entitysnapper.java.capture.SnapperRodConfig;
 
 public final class ModDataComponents {
 
@@ -19,6 +20,11 @@ public final class ModDataComponents {
             DATA_COMPONENTS.registerComponentType("captured_entity", builder -> builder
                     .persistent(CapturedEntity.CODEC)
                     .networkSynchronized(CapturedEntity.STREAM_CODEC));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SnapperRodConfig>> SNAPPER_ROD_CONFIG =
+            DATA_COMPONENTS.registerComponentType("snapper_rod_config", builder -> builder
+                    .persistent(SnapperRodConfig.CODEC)
+                    .networkSynchronized(SnapperRodConfig.STREAM_CODEC));
 
     private ModDataComponents() {
     }

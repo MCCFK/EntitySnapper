@@ -29,6 +29,7 @@ public final class SnapperConfig {
     private final ModConfigSpec.BooleanValue allowNormalSnapper;
     private final ModConfigSpec.BooleanValue allowPlayer;
     private final ModConfigSpec.BooleanValue allowTechnicalEntity;
+    private final ModConfigSpec.EnumValue<NonPlayerSpawnMode> nonPlayerSpawnMode;
 
     private SnapperConfig(ModConfigSpec.Builder builder) {
         builder.push("blacklist");
@@ -81,6 +82,15 @@ public final class SnapperConfig {
                         "仅在 allow_normal_snapper 为 true 时生效。")
                 .define("allow_technical_entity", DEFAULT_ALLOW_TECHNICAL_ENTITY);
         builder.pop();
+
+        builder.push("bio_container");
+        nonPlayerSpawnMode = builder
+                .comment("How a Bio Container releases an entity when used by a non-player source such as a dispenser.",
+                        "生物容器被发射器等非玩家来源使用时释放实体的方式。",
+                        "STATIC: spawn at the block position without motion. LAUNCH: throw the entity along the source direction.",
+                        "STATIC：在方块位置静止生成。LAUNCH：沿来源方向射出实体。")
+                .defineEnum("non_player_spawn_mode", NonPlayerSpawnMode.STATIC);
+        builder.pop();
     }
 
     public static SnapperConfig get() {
@@ -113,6 +123,10 @@ public final class SnapperConfig {
 
     public boolean allowTechnicalEntity() {
         return allowNormalSnapper.get() && allowTechnicalEntity.get();
+    }
+
+    public NonPlayerSpawnMode nonPlayerSpawnMode() {
+        return nonPlayerSpawnMode.get();
     }
 
     public ModConfigSpec.BooleanValue rawBlacklistEnabled() {

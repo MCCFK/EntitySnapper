@@ -9,7 +9,6 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import org.jetbrains.annotations.Nullable;
-import mccfk.entitysnapper.java.EntitySnapper;
 
 public class CustomBakedModelWrapper extends BakedModelWrapper<BakedModel> {
 
@@ -30,7 +29,7 @@ public class CustomBakedModelWrapper extends BakedModelWrapper<BakedModel> {
 
     @Override
     public ItemOverrides getOverrides() {
-        return new WrappedItemOverrides(originalModel.getOverrides());
+        return new WrappedItemOverrides(this, originalModel.getOverrides());
     }
 
     public BakedModel getWrapped() {
@@ -45,19 +44,23 @@ public class CustomBakedModelWrapper extends BakedModelWrapper<BakedModel> {
     }
 
     private static class WrappedItemOverrides extends ItemOverrides {
+        private final CustomBakedModelWrapper owner;
         private final ItemOverrides delegate;
 
-        WrappedItemOverrides(ItemOverrides delegate) {
+        WrappedItemOverrides(CustomBakedModelWrapper owner, ItemOverrides delegate) {
             super();
+            this.owner = owner;
             this.delegate = delegate;
         }
 
         @Nullable
         @Override
         public BakedModel resolve(BakedModel originalModel, ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
-            BakedModel result = delegate.resolve(originalModel, stack, level, entity, seed);
-            if (result != null && result != originalModel && !(result instanceof CustomBakedModelWrapper)) {
-                EntitySnapper.LOGGER.debug("WrappedItemOverrides: wrapping resolved child model {}", result.getClass().getSimpleName());
+            BakedModel result = delegate.resolve(owner.getWrapped(), stack, level, entity, seed);
+            if (result == null || result == originalModel || result == owner.getWrapped()) {
+                return owner;
+            }
+            if (!(result instanceof CustomBakedModelWrapper)) {
                 return new CustomBakedModelWrapper(result);
             }
             return result;
