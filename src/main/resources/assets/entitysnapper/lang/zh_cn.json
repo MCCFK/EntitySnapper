@@ -51,5 +51,19 @@
   "entitysnapper.snapper.box.neutral": "潜影盒 - 中立实体",
   "entitysnapper.snapper.box.hostile": "潜影盒 - 敌对实体",
   "entitysnapper.snapper.box.technical": "潜影盒 - 技术性实体",
-  "entitysnapper.snapper.box.nested": "潜影盒 - 嵌套全部实体"
+  "entitysnapper.snapper.box.nested": "潜影盒 - 嵌套全部实体",
+  "block.entitysnapper.physical_display_stand": "实体展示台",
+  "entitysnapper.display_stand.settings": "展示设置",
+  "entitysnapper.display_stand.slot_hint": "仅可放入含实体的捕捉器或容器",
+  "entitysnapper.display_stand.config.title": "展示台设置",
+  "entitysnapper.display_stand.config.offset": "偏移",
+  "entitysnapper.display_stand.config.scale": "缩放",
+  "entitysnapper.display_stand.config.rotation": "旋转",
+  "entitysnapper.display_stand.config.light": "光照强度（-1 跟随环境）",
+  "entitysnapper.display_stand.config.x": "X",
+  "entitysnapper.display_stand.config.y": "Y",
+  "entitysnapper.display_stand.config.z": "Z",
+  "entitysnapper.display_stand.config.reset": "恢复默认",
+  "entitysnapper.display_stand.config.save": "保存",
+  "entitysnapper.display_stand.config.cancel": "取消"
 }

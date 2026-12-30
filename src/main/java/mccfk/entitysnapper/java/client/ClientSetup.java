@@ -12,12 +12,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import java.util.Set;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import mccfk.entitysnapper.java.EntitySnapper;
 import mccfk.entitysnapper.java.registry.ModDataComponents;
+import mccfk.entitysnapper.java.registry.ModBlockEntities;
 import mccfk.entitysnapper.java.registry.ModItems;
+import mccfk.entitysnapper.java.registry.ModMenuTypes;
 
 public final class ClientSetup {
 
@@ -39,6 +43,15 @@ public final class ClientSetup {
                     mc.getBlockEntityRenderDispatcher(),
                     mc.getEntityModels());
         });
+    }
+
+    public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenuTypes.DISPLAY_STAND.get(), DisplayStandScreen::new);
+    }
+
+    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.PHYSICAL_DISPLAY_STAND.get(),
+                context -> new DisplayStandRenderer());
     }
 
     public static SnapperItemRenderer getRenderer() {

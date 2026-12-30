@@ -1,5 +1,6 @@
 package mccfk.entitysnapper.java.network;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -10,14 +11,20 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
-import mccfk.entitysnapper.java.capture.CaptureEvents;
+import mccfk.entitysnapper.java.bio_container.BioContainerSettingsSync;
 import mccfk.entitysnapper.java.capture.CapturedEntity;
-import mccfk.entitysnapper.java.capture.EntityGrantService;
 import mccfk.entitysnapper.java.capture.SnapperRodConfig;
-import mccfk.entitysnapper.java.item.BioContainerItem;
-import mccfk.entitysnapper.java.item.EntitySnapperItem;
-import mccfk.entitysnapper.java.registry.ModDataComponents;
-import mccfk.entitysnapper.java.registry.ModItems;
+import mccfk.entitysnapper.java.creative_snapper.CreativeSnapperCapture;
+import mccfk.entitysnapper.java.creative_snapper.CreativeSnapperManager;
+import mccfk.entitysnapper.java.creative_snapper.CreativeSnapperStorage;
+import mccfk.entitysnapper.java.display.DisplayConfig;
+import mccfk.entitysnapper.java.displaystand.DisplayStandManager;
+import mccfk.entitysnapper.java.snapper.SnapperCapture;
+import mccfk.entitysnapper.java.snapper.SnapperManager;
+import mccfk.entitysnapper.java.snapper.SnapperStorage;
+import mccfk.entitysnapper.java.snapper_rod.SnapperRodCapture;
+import mccfk.entitysnapper.java.snapper_rod.SnapperRodConfigSync;
+import mccfk.entitysnapper.java.snapper_rod.SnapperRodStorage;
 
 public final class SnapperNetwork {
 
@@ -40,82 +47,37 @@ public final class SnapperNetwork {
                 SnapperNetwork::handleSettingsClient);
         registrar.playToServer(SnapperRodConfigPayload.TYPE, SnapperRodConfigPayload.STREAM_CODEC,
                 SnapperNetwork::handleRodConfig);
+        registrar.playToServer(DisplayStandSettingsPayload.TYPE, DisplayStandSettingsPayload.STREAM_CODEC,
+                SnapperNetwork::handleDisplayStandSettings);
+    }
+
+    private static void handleDisplayStandSettings(DisplayStandSettingsPayload payload, IPayloadContext context) {
+        if (!(context.player() instanceof ServerPlayer player)) {
+            return;
+        }
+        context.enqueueWork(() -> DisplayStandManager.applyConfig(player, payload.pos(), payload.config()));
     }
 
     private static void handleRodConfig(SnapperRodConfigPayload payload, IPayloadContext context) {
-        if (!(context.player() instanceof ServerPlayer player)) return;
-        context.enqueueWork(() -> applyRodConfig(player, payload));
-    }
-
-    private static void applyRodConfig(ServerPlayer player, SnapperRodConfigPayload payload) {
-        InteractionHand hand = payload.hand();
-        ItemStack stack = player.getItemInHand(hand);
-        if (!isConfigurableRod(stack)) {
-            InteractionHand other = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-            ItemStack otherStack = player.getItemInHand(other);
-            if (isConfigurableRod(otherStack)) {
-                hand = other;
-                stack = otherStack;
-            }
-        }
-        if (!isConfigurableRod(stack)) return;
-        SnapperRodConfig config = payload.config().normalized();
-        if (payload.action() == SnapperRodConfigPayload.ACTION_SAVE) {
-            stack.set(ModDataComponents.SNAPPER_ROD_CONFIG.get(), config);
-            player.containerMenu.broadcastChanges();
-            player.getInventory().setChanged();
+        if (!(context.player() instanceof ServerPlayer player)) {
             return;
         }
-        EntityGrantService.GrantStyle style = payload.action() == SnapperRodConfigPayload.ACTION_GRANT_NESTED_BOX
-                ? EntityGrantService.GrantStyle.NESTED_ONE_BOX
-                : EntityGrantService.GrantStyle.SINGLE_BOXES;
-        EntityGrantService.grant(player, config.containerDefaults(), style);
+        context.enqueueWork(() -> SnapperRodConfigSync.apply(player, payload));
     }
 
     private static void handleSettingsClient(BioContainerSettingsSyncPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof Player player)) {
-                return;
+            if (context.player() instanceof Player player) {
+                BioContainerSettingsSync.applyClient(player, payload.hand(), payload.settings());
             }
-            ItemStack stack = player.getItemInHand(payload.hand());
-            if (!stack.is(ModItems.BIO_CONTAINER.get())) {
-                return;
-            }
-            CapturedEntity captured = BioContainerItem.getEntity(stack);
-            if (captured == null) return;
-            stack.set(ModDataComponents.CAPTURED_ENTITY.get(), captured.withSettings(payload.settings()));
         });
     }
 
     private static void handleSettings(BioContainerSettingsPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player)) {
-                return;
-            }
-            applySettings(player, payload);
-        });
-    }
-
-    private static void applySettings(ServerPlayer player, BioContainerSettingsPayload payload) {
-        InteractionHand hand = payload.hand();
-        ItemStack stack = player.getItemInHand(hand);
-        if (!stack.is(ModItems.BIO_CONTAINER.get()) || BioContainerItem.getEntity(stack) == null) {
-            InteractionHand other = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-            ItemStack otherStack = player.getItemInHand(other);
-            if (otherStack.is(ModItems.BIO_CONTAINER.get()) && BioContainerItem.getEntity(otherStack) != null) {
-                hand = other;
-                stack = otherStack;
-            }
+        if (!(context.player() instanceof ServerPlayer player)) {
+            return;
         }
-        if (!stack.is(ModItems.BIO_CONTAINER.get())) return;
-        CapturedEntity captured = BioContainerItem.getEntity(stack);
-        if (captured == null) return;
-        CapturedEntity.CaptureSettings settings = payload.settings().normalized();
-        stack.set(ModDataComponents.CAPTURED_ENTITY.get(), captured.withSettings(settings));
-        player.containerMenu.broadcastChanges();
-        player.getInventory().setChanged();
-        player.inventoryMenu.broadcastChanges();
-        PacketDistributor.sendToPlayer(player, new BioContainerSettingsSyncPayload(hand, settings));
+        context.enqueueWork(() -> BioContainerSettingsSync.apply(player, payload));
     }
 
     public static void sendToServer(SnapperActionPayload.Action action, int entityId) {
@@ -130,71 +92,85 @@ public final class SnapperNetwork {
         PacketDistributor.sendToServer(new SnapperRodConfigPayload(hand, action, config));
     }
 
+    public static void sendDisplayStandSettings(BlockPos pos, DisplayConfig config) {
+        PacketDistributor.sendToServer(new DisplayStandSettingsPayload(pos, config));
+    }
+
     private static void handleAction(SnapperActionPayload payload, IPayloadContext context) {
-        if (!(context.player() instanceof ServerPlayer player)) return;
+        if (!(context.player() instanceof ServerPlayer player)) {
+            return;
+        }
         context.enqueueWork(() -> apply(player, payload));
     }
 
     private static void apply(ServerPlayer player, SnapperActionPayload payload) {
-        InteractionHand hand;
-        boolean rod;
-        if (CaptureEvents.isSnapperRod(player.getMainHandItem())) {
-            hand = InteractionHand.MAIN_HAND;
-            rod = true;
-        } else if (CaptureEvents.isSnapperRod(player.getOffhandItem())) {
-            hand = InteractionHand.OFF_HAND;
-            rod = true;
-        } else if (isSnapper(player.getMainHandItem())) {
-            hand = InteractionHand.MAIN_HAND;
-            rod = false;
-        } else if (isSnapper(player.getOffhandItem())) {
-            hand = InteractionHand.OFF_HAND;
-            rod = false;
-        } else {
-            return;
-        }
-        ItemStack stack = player.getItemInHand(hand);
-
-        if (rod) {
-            if (payload.action() == SnapperActionPayload.Action.RELEASE) {
-                return;
-            }
-            Entity rodTarget = payload.entityId() >= 0 ? player.level().getEntity(payload.entityId()) : null;
-            if (rodTarget != null) {
-                CaptureEvents.captureTargetWithRod(player, stack, rodTarget);
-            } else {
-                CaptureEvents.tryRaycastCapture(player, hand);
-            }
-            return;
-        }
-
         if (payload.action() == SnapperActionPayload.Action.RELEASE) {
             return;
         }
-
-        if (EntitySnapperItem.getCaptured(stack) != null) return;
-
         Entity target = payload.entityId() >= 0 ? player.level().getEntity(payload.entityId()) : null;
-        if (target != null) {
-            if (!((EntitySnapperItem) stack.getItem()).isCreative() && !withinRange(player, target)) {
-                return;
-            }
-            CaptureEvents.captureTarget(player, hand, stack, (EntitySnapperItem) stack.getItem(), target);
+        if (SnapperRodStorage.held(player.getMainHandItem())) {
+            captureWithRod(player, InteractionHand.MAIN_HAND, target);
             return;
         }
-        CaptureEvents.tryRaycastCapture(player, hand);
+        if (SnapperRodStorage.held(player.getOffhandItem())) {
+            captureWithRod(player, InteractionHand.OFF_HAND, target);
+            return;
+        }
+        if (SnapperManager.held(player.getMainHandItem())) {
+            captureWithSnapper(player, InteractionHand.MAIN_HAND, target);
+            return;
+        }
+        if (CreativeSnapperManager.held(player.getMainHandItem())) {
+            captureWithCreativeSnapper(player, InteractionHand.MAIN_HAND, target);
+            return;
+        }
+        if (SnapperManager.held(player.getOffhandItem())) {
+            captureWithSnapper(player, InteractionHand.OFF_HAND, target);
+            return;
+        }
+        if (CreativeSnapperManager.held(player.getOffhandItem())) {
+            captureWithCreativeSnapper(player, InteractionHand.OFF_HAND, target);
+        }
+    }
+
+    private static void captureWithRod(ServerPlayer player, InteractionHand hand, Entity target) {
+        if (target != null) {
+            SnapperRodCapture.capture(player, hand, player.getItemInHand(hand), target);
+        } else {
+            SnapperRodCapture.raycast(player, hand);
+        }
+    }
+
+    private static void captureWithSnapper(ServerPlayer player, InteractionHand hand, Entity target) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (SnapperStorage.get(stack) != null) {
+            return;
+        }
+        if (target != null) {
+            if (withinRange(player, target) && SnapperCapture.capture(player, hand, stack, target)) {
+                player.swing(hand);
+            }
+        } else {
+            SnapperCapture.raycast(player, hand);
+        }
+    }
+
+    private static void captureWithCreativeSnapper(ServerPlayer player, InteractionHand hand, Entity target) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (CreativeSnapperStorage.get(stack) != null) {
+            return;
+        }
+        if (target != null) {
+            if (CreativeSnapperCapture.capture(player, hand, stack, target)) {
+                player.swing(hand);
+            }
+        } else {
+            CreativeSnapperCapture.raycast(player, hand);
+        }
     }
 
     private static boolean withinRange(ServerPlayer player, Entity target) {
         double reach = player.entityInteractionRange() + DISTANCE_SLACK;
         return target.getBoundingBox().distanceToSqr(player.getEyePosition()) < reach * reach;
-    }
-
-    private static boolean isSnapper(ItemStack stack) {
-        return stack.is(ModItems.ENTITY_SNAPPER.get()) || stack.is(ModItems.CREATIVE_ENTITY_SNAPPER.get());
-    }
-
-    private static boolean isConfigurableRod(ItemStack stack) {
-        return isSnapper(stack) || stack.is(ModItems.CREATIVE_SNAPPER_ROD.get());
     }
 }

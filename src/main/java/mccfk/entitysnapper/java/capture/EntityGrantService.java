@@ -15,7 +15,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
-import mccfk.entitysnapper.java.item.BioContainerItem;
+import mccfk.entitysnapper.java.bio_container.BioContainerStorage;
 
 public final class EntityGrantService {
 
@@ -70,7 +70,7 @@ public final class EntityGrantService {
             data.putString("id", entry.id().toString());
             captured = new CapturedEntity(entry.id().toString(), data, false, settings);
         }
-        ItemStack stack = BioContainerItem.of(captured);
+        ItemStack stack = BioContainerStorage.of(captured);
         stack.setCount(EntityCatalog.STACK_PER_ENTITY);
         return stack;
     }

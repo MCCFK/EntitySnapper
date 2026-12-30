@@ -3,12 +3,15 @@ package mccfk.entitysnapper.java.client;
 import java.util.List;
 import java.util.Optional;
 
+import mccfk.entitysnapper.java.bio_container.BioContainerStorage;
 import mccfk.entitysnapper.java.capture.CapturedEntity;
-import mccfk.entitysnapper.java.item.BioContainerItem;
-import mccfk.entitysnapper.java.item.EntitySnapperItem;
+import mccfk.entitysnapper.java.creative_snapper.CreativeSnapperManager;
+import mccfk.entitysnapper.java.creative_snapper.CreativeSnapperStorage;
 import mccfk.entitysnapper.java.network.SnapperActionPayload;
 import mccfk.entitysnapper.java.network.SnapperNetwork;
-import mccfk.entitysnapper.java.registry.ModItems;
+import mccfk.entitysnapper.java.snapper.SnapperManager;
+import mccfk.entitysnapper.java.snapper.SnapperStorage;
+import mccfk.entitysnapper.java.snapper_rod.SnapperRodStorage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -99,7 +102,7 @@ public final class ClientInputGuard {
     }
 
     private static void openConfig(InteractionHand hand, ItemStack stack) {
-        CapturedEntity captured = BioContainerItem.getEntity(stack);
+        CapturedEntity captured = BioContainerStorage.get(stack);
         if (captured == null) return;
         Minecraft.getInstance().setScreen(new BioContainerConfigScreen(hand, captured));
     }
@@ -126,7 +129,11 @@ public final class ClientInputGuard {
             return false;
         }
 
-        if (EntitySnapperItem.getCaptured(stack) != null) {
+        boolean creative = CreativeSnapperManager.held(stack);
+        boolean carrying = creative
+                ? CreativeSnapperStorage.get(stack) != null
+                : SnapperStorage.get(stack) != null;
+        if (carrying) {
             if (pickEntity(player, player.entityInteractionRange()) != null
                     || pickBlock(player) != null) {
                 return false;
@@ -135,8 +142,7 @@ public final class ClientInputGuard {
             return true;
         }
 
-        EntitySnapperItem snapper = (EntitySnapperItem) stack.getItem();
-        double range = snapper.isCreative() ? CREATIVE_CLIENT_RANGE : player.entityInteractionRange();
+        double range = creative ? CREATIVE_CLIENT_RANGE : player.entityInteractionRange();
         Entity target = pickEntity(player, range);
 
         SnapperNetwork.sendToServer(SnapperActionPayload.Action.CAPTURE,
@@ -179,14 +185,14 @@ public final class ClientInputGuard {
     }
 
     private static boolean isSnapperRod(ItemStack stack) {
-        return stack.is(ModItems.CREATIVE_SNAPPER_ROD.get());
+        return SnapperRodStorage.held(stack);
     }
 
     private static boolean isSnapper(ItemStack stack) {
-        return stack.is(ModItems.ENTITY_SNAPPER.get()) || stack.is(ModItems.CREATIVE_ENTITY_SNAPPER.get());
+        return SnapperManager.held(stack) || CreativeSnapperManager.held(stack);
     }
 
     private static boolean isBioContainer(ItemStack stack) {
-        return stack.is(ModItems.BIO_CONTAINER.get()) && BioContainerItem.getEntity(stack) != null;
+        return BioContainerStorage.getValid(stack);
     }
 }

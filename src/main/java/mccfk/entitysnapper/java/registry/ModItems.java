@@ -10,6 +10,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import mccfk.entitysnapper.java.EntitySnapper;
 import mccfk.entitysnapper.java.item.BioContainerItem;
+import mccfk.entitysnapper.java.item.CreativeEntitySnapperItem;
 import mccfk.entitysnapper.java.item.CreativeSnapperRodItem;
 import mccfk.entitysnapper.java.item.EntitySnapperItem;
 
@@ -18,10 +19,10 @@ public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(EntitySnapper.MODID);
 
     public static final DeferredItem<EntitySnapperItem> ENTITY_SNAPPER =
-            ITEMS.register("entity_snapper", () -> new EntitySnapperItem(new Item.Properties(), false));
+            ITEMS.register("entity_snapper", () -> new EntitySnapperItem(new Item.Properties()));
 
-    public static final DeferredItem<EntitySnapperItem> CREATIVE_ENTITY_SNAPPER =
-            ITEMS.register("creative_entity_snapper", () -> new EntitySnapperItem(new Item.Properties().stacksTo(1), true));
+    public static final DeferredItem<CreativeEntitySnapperItem> CREATIVE_ENTITY_SNAPPER =
+            ITEMS.register("creative_entity_snapper", () -> new CreativeEntitySnapperItem(new Item.Properties().stacksTo(1)));
 
     public static final DeferredItem<CreativeSnapperRodItem> CREATIVE_SNAPPER_ROD =
             ITEMS.register("creative_snapper_rod", () -> new CreativeSnapperRodItem(new Item.Properties().stacksTo(1)));
@@ -45,7 +46,7 @@ public final class ModItems {
         }
     }
 
-    public static Supplier<EntitySnapperItem> get(boolean creative) {
-        return creative ? CREATIVE_ENTITY_SNAPPER : ENTITY_SNAPPER;
+    public static Supplier<Item> get(boolean creative) {
+        return () -> creative ? CREATIVE_ENTITY_SNAPPER.get() : ENTITY_SNAPPER.get();
     }
 }

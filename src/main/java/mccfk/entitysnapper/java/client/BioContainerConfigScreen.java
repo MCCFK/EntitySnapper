@@ -16,7 +16,7 @@ import mccfk.entitysnapper.java.capture.CaptureFreeze;
 import mccfk.entitysnapper.java.capture.CapturedEntity;
 import mccfk.entitysnapper.java.capture.SnapperRodConfig;
 import mccfk.entitysnapper.java.config.LaunchMode;
-import mccfk.entitysnapper.java.item.BioContainerItem;
+import mccfk.entitysnapper.java.bio_container.BioContainerStorage;
 import mccfk.entitysnapper.java.network.SnapperNetwork;
 import mccfk.entitysnapper.java.registry.ModDataComponents;
 
@@ -315,7 +315,7 @@ public class BioContainerConfigScreen extends Screen {
         var player = Minecraft.getInstance().player;
         if (player != null) {
             ItemStack held = player.getItemInHand(hand);
-            CapturedEntity current = BioContainerItem.getEntity(held);
+            CapturedEntity current = BioContainerStorage.get(held);
             if (current != null) {
                 held.set(ModDataComponents.CAPTURED_ENTITY.get(), current.withSettings(settings));
             }

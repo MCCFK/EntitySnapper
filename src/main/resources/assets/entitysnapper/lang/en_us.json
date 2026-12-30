@@ -51,5 +51,19 @@
   "entitysnapper.snapper.box.neutral": "Shulker Box - Neutral Entities",
   "entitysnapper.snapper.box.hostile": "Shulker Box - Hostile Entities",
   "entitysnapper.snapper.box.technical": "Shulker Box - Technical Entities",
-  "entitysnapper.snapper.box.nested": "Shulker Box - All Entities Nested"
+  "entitysnapper.snapper.box.nested": "Shulker Box - All Entities Nested",
+  "block.entitysnapper.physical_display_stand": "Entity Display Stand",
+  "entitysnapper.display_stand.settings": "Display Settings",
+  "entitysnapper.display_stand.slot_hint": "Only capture items containing an entity",
+  "entitysnapper.display_stand.config.title": "Display Stand Settings",
+  "entitysnapper.display_stand.config.offset": "Offset",
+  "entitysnapper.display_stand.config.scale": "Scale",
+  "entitysnapper.display_stand.config.rotation": "Rotation",
+  "entitysnapper.display_stand.config.light": "Light Level (-1 ambient)",
+  "entitysnapper.display_stand.config.x": "X",
+  "entitysnapper.display_stand.config.y": "Y",
+  "entitysnapper.display_stand.config.z": "Z",
+  "entitysnapper.display_stand.config.reset": "Reset",
+  "entitysnapper.display_stand.config.save": "Save",
+  "entitysnapper.display_stand.config.cancel": "Cancel"
 }
